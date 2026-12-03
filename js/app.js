@@ -199,7 +199,7 @@ function eseguiVerifica(press, mold) {
   // CESOIA: requisito obbligatorio.
   if (mold.cesoia === true && press.cesoia !== true) {
     incompatibilita.push(
-      "Lo stampo richiede la cesoia, ma la pressa non ne è provvista."
+      "Lo stampo richiede la cesoia, ma il robot della pressa non ne è provvista."
     );
 
     controlli.push(
@@ -214,7 +214,7 @@ function eseguiVerifica(press, mold) {
   // PRESA IN FISSA: requisito obbligatorio.
   if (mold.presa_fissa === true && press.presa_fissa !== true) {
     incompatibilita.push(
-      "Lo stampo richiede la presa in fissa, ma la pressa non la permette."
+      "Lo stampo richiede la presa in fissa, ma il robot della pressa non lo permette."
     );
 
     controlli.push(
@@ -238,6 +238,21 @@ function eseguiVerifica(press, mold) {
   } else {
     controlli.push(
       aggiungiControllo("Olio: disponibile o non necessario", "ok")
+    );
+  }
+
+  // ACQUA: genera un avviso, non un'incompatibilità.
+  if (mold.acqua === true && press.dosatore !== true) {
+    avvisi.push(
+      "L'articolo richiede acqua,il nastrino della pressa non dispone di dosatore. Verificare la possibilità di utilizzo su pressa che ne è provvista."
+    );
+
+    controlli.push(
+      aggiungiControllo("Acqua / dosatore: da verificare", "warning")
+    );
+  } else {
+    controlli.push(
+      aggiungiControllo("Acqua / dosatore: disponibile o non necessario", "ok")
     );
   }
 
@@ -350,6 +365,7 @@ function mostraRisultato(press, mold, result) {
         ${aggiungiInformazione("Versioni macchina", siNo(mold.versioni_macchina))}
         ${aggiungiInformazione("Versioni officina", siNo(mold.versioni_officina))}
         ${aggiungiInformazione("Olio richiesto", siNo(mold.olio))}
+        ${aggiungiInformazione("Acqua richiesta", siNo(mold.acqua))}
         ${aggiungiInformazione("Martinetti richiesti", mold.martinetti)}
         ${aggiungiInformazione("Presa in fissa", siNo(mold.presa_fissa))}
         ${aggiungiInformazione("Robot richiesto", siNo(mold.robot))}
@@ -378,6 +394,7 @@ function mostraRisultato(press, mold, result) {
         )}
         ${aggiungiInformazione("Robot", siNo(press.robot))}
         ${aggiungiInformazione("Olio", siNo(press.olio))}
+        ${aggiungiInformazione("Dosatore", siNo(press.dosatore))}
         ${aggiungiInformazione("Martinetti", press.martinetti)}
         ${aggiungiInformazione("Presa in fissa", siNo(press.presa_fissa))}
         ${aggiungiInformazione("Nastrino", siNo(press.nastrino))}
