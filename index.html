@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#20252b">
+  <title>Verifica compatibilità stampi</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="manifest" href="./manifest.json">
+</head>
+
+<body>
+  <main class="container">
+
+    <header class="header">
+      <div>
+        <h1>Verifica compatibilità</h1>
+        <p>Controllo abbinamento pressa / stampo</p>
+      </div>
+      <span class="header-icon">⚙</span>
+    </header>
+
+    <section class="panel">
+      <h2>Selezione</h2>
+
+      <form id="check-form">
+
+        <div class="field">
+          <label for="press-select">Numero pressa</label>
+          <select id="press-select" required>
+            <option value="">Caricamento presse...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="mold-number">Numero stampo</label>
+          <input
+            type="text"
+            id="mold-number"
+            placeholder="Es. 44PI0092"
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <button type="submit" id="check-button">
+          VERIFICA COMPATIBILITÀ
+        </button>
+
+      </form>
+
+      <p id="data-status" class="data-status">
+        Caricamento dati...
+      </p>
+    </section>
+
+    <section id="result-section" class="panel result-panel hidden">
+      <h2>Risultato verifica</h2>
+      <div id="result-content"></div>
+    </section>
+
+    <footer>
+      <span>Strumento dimostrativo</span>
+    </footer>
+
+  </main>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
