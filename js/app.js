@@ -5,7 +5,12 @@ const MOLD_URL = "./data/stampi.json";
 let presses = [];
 let molds = [];
 
-const pressSelect = document.getElementById("press-select");
+const pressSelects = [
+  document.getElementById("press-100"),
+  document.getElementById("press-200"),
+  document.getElementById("press-400")
+];
+
 const moldInput = document.getElementById("mold-number");
 const form = document.getElementById("check-form");
 const resultSection = document.getElementById("result-section");
@@ -13,7 +18,7 @@ const resultContent = document.getElementById("result-content");
 const dataStatus = document.getElementById("data-status");
 const checkButton = document.getElementById("check-button");
 
-// Protegge il testo inserito nei dati prima di mostrarlo nell'HTML.
+// Protegge i dati prima di inserirli nell'HTML.
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -28,8 +33,37 @@ function siNo(value) {
   return value === true ? "Sì" : "No";
 }
 
+// Determina la campata dal numero della pressa.
+function determinaCampata(numero) {
+  const match = String(numero).match(/\d+/);
+
+  if (!match) return null;
+
+  const valore = Number(match[0]);
+
+  if (valore >= 100 && valore <= 199) return "100";
+  if (valore >= 200 && valore <= 399) return "200";
+  if (valore >= 400 && valore <= 499) return "400";
+
+  return null;
+}
+
+// Quando si seleziona una pressa, azzera gli altri menu.
+pressSelects.forEach(select => {
+  select.addEventListener("change", () => {
+    if (select.value !== "") {
+      pressSelects.forEach(otherSelect => {
+        if (otherSelect !== select) {
+          otherSelect.value = "";
+        }
+      });
+    }
+  });
+});
+
 function mostraErrore(message) {
   resultSection.classList.remove("hidden");
+
   resultContent.innerHTML = `
     <div class="message error">${escapeHTML(message)}</div>
   `;
@@ -62,34 +96,60 @@ async function caricaDati() {
       throw new Error("Non sono presenti presse nel file JSON.");
     }
 
-    pressSelect.innerHTML = `
-      <option value="">Seleziona una pressa</option>
-    `;
+    // Svuota i tre menu e prepara le opzioni iniziali.
+    pressSelects.forEach((select, index) => {
+      const labels = [
+        "Campata 100",
+        "Campata 200-300",
+        "Campata 400"
+      ];
 
-    presses.forEach((press, index) => {
-      const option = document.createElement("option");
-      option.value = String(index);
-      option.textContent = `Pressa ${press.numero}`;
-      pressSelect.appendChild(option);
+      select.innerHTML = `
+        <option value="">${labels[index]}</option>
+      `;
     });
 
+    // Inserisce ogni pressa nella propria campata.
+    presses.forEach((press, index) => {
+      const campata = determinaCampata(press.numero);
+
+      let selectIndex;
+
+      if (campata === "100") selectIndex = 0;
+      else if (campata === "200") selectIndex = 1;
+      else if (campata === "400") selectIndex = 2;
+      else return;
+
+      const option = document.createElement("option");
+
+      // L'indice identifica la pressa nell'array originale.
+      option.value = String(index);
+      option.textContent = `Pressa ${press.numero}`;
+
+      pressSelects[selectIndex].appendChild(option);
+    });
+
+    const presseNonClassificate = presses.filter(
+      press => determinaCampata(press.numero) === null
+    ).length;
+
     dataStatus.textContent =
-      `Dati caricati: ${presses.length} presse e ${molds.length} stampi.`;
+      `Dati caricati: ${presses.length} presse e ${molds.length} stampi.` +
+      (presseNonClassificate > 0
+        ? ` ${presseNonClassificate} presse non assegnate a una campata.`
+        : "");
 
     checkButton.disabled = false;
 
+    // Posiziona il cursore sul numero stampo.
+    moldInput.focus();
+
   } catch (error) {
     console.error(error);
+
     dataStatus.textContent =
       "Errore nel caricamento dei dati. Controlla i file JSON.";
   }
-}
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service Worker:", error));
-  });
 }
 
 function aggiungiInformazione(label, value) {
@@ -121,41 +181,67 @@ function eseguiVerifica(press, mold) {
   const avvisi = [];
   const controlli = [];
 
-  // ROBOT: requisito obbligatorio
+  // ROBOT: requisito obbligatorio.
   if (mold.robot === true && press.robot !== true) {
-    incompatibilita.push("Lo stampo richiede il robot, ma la pressa non ne è provvista.");
-    controlli.push(aggiungiControllo("Robot: non disponibile sulla pressa", "fail"));
+    incompatibilita.push(
+      "Lo stampo richiede il robot, ma la pressa non ne è provvista."
+    );
+
+    controlli.push(
+      aggiungiControllo("Robot: non disponibile sulla pressa", "fail")
+    );
   } else {
-    controlli.push(aggiungiControllo("Robot: compatibile", "ok"));
+    controlli.push(
+      aggiungiControllo("Robot: compatibile", "ok")
+    );
   }
 
-  // CESOIA: requisito obbligatorio
+  // CESOIA: requisito obbligatorio.
   if (mold.cesoia === true && press.cesoia !== true) {
-    incompatibilita.push("Lo stampo richiede la cesoia, ma la pressa non ne è provvista.");
-    controlli.push(aggiungiControllo("Cesoia: non disponibile sulla pressa", "fail"));
+    incompatibilita.push(
+      "Lo stampo richiede la cesoia, ma la pressa non ne è provvista."
+    );
+
+    controlli.push(
+      aggiungiControllo("Cesoia: non disponibile sulla pressa", "fail")
+    );
   } else {
-    controlli.push(aggiungiControllo("Cesoia: compatibile", "ok"));
+    controlli.push(
+      aggiungiControllo("Cesoia: compatibile", "ok")
+    );
   }
 
-  // PRESA IN FISSA: requisito obbligatorio
+  // PRESA IN FISSA: requisito obbligatorio.
   if (mold.presa_fissa === true && press.presa_fissa !== true) {
-    incompatibilita.push("Lo stampo richiede la presa in fissa, ma la pressa non la permette.");
-    controlli.push(aggiungiControllo("Presa in fissa: non disponibile", "fail"));
+    incompatibilita.push(
+      "Lo stampo richiede la presa in fissa, ma la pressa non la permette."
+    );
+
+    controlli.push(
+      aggiungiControllo("Presa in fissa: non disponibile", "fail")
+    );
   } else {
-    controlli.push(aggiungiControllo("Presa in fissa: compatibile", "ok"));
+    controlli.push(
+      aggiungiControllo("Presa in fissa: compatibile", "ok")
+    );
   }
 
-  // OLIO: non determina incompatibilità, ma genera un avviso.
+  // OLIO: genera un avviso, non un'incompatibilità.
   if (mold.olio === true && press.olio !== true) {
     avvisi.push(
       "Lo stampo richiede l'olio, ma la pressa non ne è provvista. Verificare se è possibile montare lo stampo su una pressa con martinetti integrati."
     );
-    controlli.push(aggiungiControllo("Olio: da verificare", "warning"));
+
+    controlli.push(
+      aggiungiControllo("Olio: da verificare", "warning")
+    );
   } else {
-    controlli.push(aggiungiControllo("Olio: disponibile o non necessario", "ok"));
+    controlli.push(
+      aggiungiControllo("Olio: disponibile o non necessario", "ok")
+    );
   }
 
-  // MARTINETTI: se la pressa ne ha meno di quelli richiesti, avviso.
+  // MARTINETTI: quantità insufficiente = avviso.
   const martinettiRichiesti = Number(mold.martinetti) || 0;
   const martinettiDisponibili = Number(press.martinetti) || 0;
 
@@ -163,9 +249,14 @@ function eseguiVerifica(press, mold) {
     avvisi.push(
       `Lo stampo richiede ${martinettiRichiesti} martinetti, mentre la pressa ne dispone di ${martinettiDisponibili}. Verificare se è possibile il montaggio.`
     );
-    controlli.push(aggiungiControllo("Martinetti: quantità da verificare", "warning"));
+
+    controlli.push(
+      aggiungiControllo("Martinetti: quantità da verificare", "warning")
+    );
   } else {
-    controlli.push(aggiungiControllo("Martinetti: quantità sufficiente", "ok"));
+    controlli.push(
+      aggiungiControllo("Martinetti: quantità sufficiente", "ok")
+    );
   }
 
   // STAMPI GEMELLI: solo richiesta di controllo.
@@ -177,16 +268,18 @@ function eseguiVerifica(press, mold) {
     avvisi.push(
       `Lo stampo ha stampi gemelli (${gemelli.join(", ")}). Verificare se sono già presenti su altre presse.`
     );
-    controlli.push(aggiungiControllo("Stampi gemelli: controllo necessario", "warning"));
+
+    controlli.push(
+      aggiungiControllo("Stampi gemelli: controllo necessario", "warning")
+    );
   } else {
-    controlli.push(aggiungiControllo("Stampi gemelli: nessuno indicato", "ok"));
+    controlli.push(
+      aggiungiControllo("Stampi gemelli: nessuno indicato", "ok")
+    );
   }
 
-  // RISULTATO GENERALE
-  const compatibile = incompatibilita.length === 0;
-
   return {
-    compatibile,
+    compatibile: incompatibilita.length === 0,
     incompatibilita,
     avvisi,
     controlli
@@ -204,11 +297,41 @@ function mostraRisultato(press, mold, result) {
     ? "STAMPO COMPATIBILE"
     : "STAMPO NON COMPATIBILE";
 
+  // PRIMA: esito generale.
   let html = `
     <div class="result-status ${statusClass}">
       ${statusText}
     </div>
+  `;
 
+  // SUBITO DOPO: tutte le incompatibilità e tutti gli avvisi.
+  if (
+    result.incompatibilita.length > 0 ||
+    result.avvisi.length > 0
+  ) {
+    html += `<div class="result-messages">`;
+
+    result.incompatibilita.forEach(message => {
+      html += `
+        <div class="message error">
+          ${escapeHTML(message)}
+        </div>
+      `;
+    });
+
+    result.avvisi.forEach(message => {
+      html += `
+        <div class="message warning">
+          ${escapeHTML(message)}
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+  }
+
+  // SOTTO: controlli dettagliati.
+  html += `
     <div class="result-block">
       <h3>Controlli di compatibilità</h3>
       <ul class="check-list">
@@ -217,31 +340,11 @@ function mostraRisultato(press, mold, result) {
     </div>
   `;
 
-  if (result.incompatibilita.length > 0) {
-    html += `
-      <div class="result-block">
-        <h3>Incompatibilità riscontrate</h3>
-        ${result.incompatibilita.map(message => `
-          <div class="message error">${escapeHTML(message)}</div>
-        `).join("")}
-      </div>
-    `;
-  }
-
-  if (result.avvisi.length > 0) {
-    html += `
-      <div class="result-block">
-        <h3>Richieste di verifica</h3>
-        ${result.avvisi.map(message => `
-          <div class="message warning">${escapeHTML(message)}</div>
-        `).join("")}
-      </div>
-    `;
-  }
-
+  // Informazioni dello stampo.
   html += `
     <div class="result-block">
       <h3>Informazioni stampo</h3>
+
       <div class="info-grid">
         ${aggiungiInformazione("Numero stampo", mold.numero)}
         ${aggiungiInformazione("Versioni macchina", siNo(mold.versioni_macchina))}
@@ -259,11 +362,20 @@ function mostraRisultato(press, mold, result) {
         )}
       </div>
     </div>
+  `;
 
+  // Informazioni della pressa.
+  html += `
     <div class="result-block">
       <h3>Informazioni pressa ${escapeHTML(press.numero)}</h3>
+
       <div class="info-grid">
-        ${aggiungiInformazione("Tonnellaggio", `${press.tonnellaggio ?? "Non indicato"} t`)}
+        ${aggiungiInformazione(
+          "Tonnellaggio",
+          press.tonnellaggio != null
+            ? `${press.tonnellaggio} t`
+            : "Non indicato"
+        )}
         ${aggiungiInformazione("Robot", siNo(press.robot))}
         ${aggiungiInformazione("Olio", siNo(press.olio))}
         ${aggiungiInformazione("Martinetti", press.martinetti)}
@@ -281,30 +393,43 @@ function mostraRisultato(press, mold, result) {
   resultContent.innerHTML = html;
 }
 
+// Verifica quando viene premuto il pulsante.
 form.addEventListener("submit", event => {
   event.preventDefault();
 
-  const pressIndex = pressSelect.value;
-  const moldNumber = moldInput.value.trim().toUpperCase();
+  // Recupera l'unica pressa selezionata nei tre menu.
+  const selectedValues = pressSelects
+    .map(select => select.value)
+    .filter(value => value !== "");
 
-  if (pressIndex === "") {
-    mostraErrore("Seleziona una pressa.");
+  if (selectedValues.length === 0) {
+    mostraErrore("Seleziona una pressa in una delle tre campate.");
     return;
   }
+
+  if (selectedValues.length > 1) {
+    mostraErrore("Seleziona una sola pressa.");
+    return;
+  }
+
+  const moldNumber = moldInput.value.trim().toUpperCase();
 
   if (!moldNumber) {
     mostraErrore("Inserisci il numero dello stampo.");
+    moldInput.focus();
     return;
   }
 
-  const press = presses[Number(pressIndex)];
+  const press = presses[Number(selectedValues[0])];
 
   const mold = molds.find(item =>
     String(item.numero).trim().toUpperCase() === moldNumber
   );
 
   if (!mold) {
-    mostraErrore(`Lo stampo ${moldNumber} non è presente nel file stampi.json.`);
+    mostraErrore(
+      `Lo stampo ${moldNumber} non è presente nel file stampi.json.`
+    );
     return;
   }
 
@@ -318,5 +443,13 @@ form.addEventListener("submit", event => {
   });
 });
 
-// Avvio
+// Avvio dell'applicazione.
 caricaDati();
+
+// Registrazione PWA.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}

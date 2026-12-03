@@ -1,0 +1,19 @@
+Caratteristiche Presse:
+
+
+
+
+
+
+
+
+
+
+
+Caratteristiche Stampi:
+numero			numero
+robot			serve	si/no
+cesoia			serve	si/no
+olio			serve	si/no
+versione_pressa			si/no
+versione_officina		si/no

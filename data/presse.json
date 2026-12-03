@@ -1,7 +1,7 @@
 
 [
   {
-    "numero": "401",
+    "numero": "101",
     "robot": true,
     "tonnellaggio": 200,
     "olio": true,
@@ -12,7 +12,7 @@
     "caratteristiche_particolari": "Nastrino senza bocca per macinino"
   },
   {
-    "numero": "402",
+    "numero": "202",
     "robot": true,
     "tonnellaggio": 200,
     "olio": false,

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "compatibilita-stampi-v1";
+const CACHE_NAME = "compatibilita-stampi-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -32,7 +32,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
 
-  // I file JSON vengono sempre recuperati dalla rete.
+  // I JSON vengono sempre letti dalla rete.
   if (
     url.pathname.endsWith("/presse.json") ||
     url.pathname.endsWith("/stampi.json")
@@ -50,10 +50,12 @@ self.addEventListener("fetch", event => {
       return fetch(event.request).then(response => {
         if (response.ok && url.origin === self.location.origin) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(event.request, copy)
-          );
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, copy);
+          });
         }
+
         return response;
       });
     })

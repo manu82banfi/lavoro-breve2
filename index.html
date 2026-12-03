@@ -27,19 +27,41 @@
       <form id="check-form">
 
         <div class="field">
-          <label for="press-select">Numero pressa</label>
-          <select id="press-select" required>
-            <option value="">Caricamento presse...</option>
-          </select>
+          <label>Numero pressa</label>
+
+          <div class="press-grid">
+
+            <div class="press-field">
+              <label for="press-100">Campata 100</label>
+              <select id="press-100">
+                <option value="">Seleziona</option>
+              </select>
+            </div>
+
+            <div class="press-field">
+              <label for="press-200">Campata 200-300</label>
+              <select id="press-200">
+                <option value="">Seleziona</option>
+              </select>
+            </div>
+
+            <div class="press-field">
+              <label for="press-400">Campata 400</label>
+              <select id="press-400">
+                <option value="">Seleziona</option>
+              </select>
+            </div>
+
+          </div>
         </div>
 
-        <div class="field">
+        <div class="field mold-field">
           <label for="mold-number">Numero stampo</label>
           <input
             type="text"
             id="mold-number"
-            placeholder="Es. 44PI0092"
             autocomplete="off"
+            autofocus
             required
           >
         </div>
