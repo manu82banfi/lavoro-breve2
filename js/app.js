@@ -289,7 +289,7 @@ function eseguiVerifica(press, mold) {
   // OLIO: genera un avviso, non un'incompatibilità.
   if (mold.olio === true && press.olio !== true) {
     avvisi.push(
-      "Lo stampo richiede l'olio, ma la pressa non ne è provvista. Verificare se è possibile montare lo stampo su una pressa con martinetti integrati."
+      "Lo stampo richiede i martinetti ma la pressa non li ha. Verificare se è possibile montare lo stampo su una pressa con martinetti integrati."
     );
 
     controlli.push(
