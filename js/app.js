@@ -33,6 +33,11 @@ function siNo(value) {
   return value === true ? "Sì" : "No";
 }
 
+// Normalizza il numero della pressa per confrontare stringhe e numeri.
+function normalizzaNumero(numero) {
+  return String(numero ?? "").trim().toUpperCase();
+}
+
 // Determina la campata dal numero della pressa.
 function determinaCampata(numero) {
   const match = String(numero).match(/\d+/);
@@ -122,7 +127,6 @@ async function caricaDati() {
 
       const option = document.createElement("option");
 
-      // L'indice identifica la pressa nell'array originale.
       option.value = String(index);
       option.textContent = `Pressa ${press.numero}`;
 
@@ -141,7 +145,6 @@ async function caricaDati() {
 
     checkButton.disabled = false;
 
-    // Posiziona il cursore sul numero stampo.
     moldInput.focus();
 
   } catch (error) {
@@ -199,7 +202,7 @@ function eseguiVerifica(press, mold) {
   // CESOIA: requisito obbligatorio.
   if (mold.cesoia === true && press.cesoia !== true) {
     incompatibilita.push(
-      "Lo stampo richiede la cesoia, ma il robot della pressa non ne è provvista."
+      "Lo stampo richiede la cesoia, ma la pressa non ne è provvista."
     );
 
     controlli.push(
@@ -214,7 +217,7 @@ function eseguiVerifica(press, mold) {
   // PRESA IN FISSA: requisito obbligatorio.
   if (mold.presa_fissa === true && press.presa_fissa !== true) {
     incompatibilita.push(
-      "Lo stampo richiede la presa in fissa, ma il robot della pressa non lo permette."
+      "Lo stampo richiede la presa in fissa, ma la pressa non la permette."
     );
 
     controlli.push(
@@ -223,6 +226,63 @@ function eseguiVerifica(press, mold) {
   } else {
     controlli.push(
       aggiungiControllo("Presa in fissa: compatibile", "ok")
+    );
+  }
+
+  // PRESSE VIETATE: incompatibilità obbligatoria.
+  const presseVietate = Array.isArray(mold.presse_vietate)
+    ? mold.presse_vietate
+    : [];
+
+  const numeroPressa = normalizzaNumero(press.numero);
+
+  const pressaVietata = presseVietate.some(numero =>
+    normalizzaNumero(numero) === numeroPressa
+  );
+
+  if (pressaVietata) {
+    incompatibilita.push(
+      `La pressa ${press.numero} è tra quelle vietate per questo stampo.`
+    );
+
+    controlli.push(
+      aggiungiControllo(
+        `Pressa ${press.numero}: utilizzo vietato per questo stampo`,
+        "fail"
+      )
+    );
+  } else {
+    controlli.push(
+      aggiungiControllo("Presse vietate: nessuna limitazione per questa pressa", "ok")
+    );
+  }
+
+  // PRESSE DEDICATE: avviso giallo, non è un vincolo.
+  const presseDedicate = Array.isArray(mold.presse_dedicate)
+    ? mold.presse_dedicate
+    : [];
+
+  const pressaDedicata = presseDedicate.some(numero =>
+    normalizzaNumero(numero) === numeroPressa
+  );
+
+  if (presseDedicate.length > 0 && !pressaDedicata) {
+    const elenco = presseDedicate.join(", ");
+
+    avvisi.push(
+      `La pressa ${press.numero} non è tra quelle dedicate a questo stampo. Le presse normalmente utilizzate sono: ${elenco}.`
+    );
+
+    controlli.push(
+      aggiungiControllo("Pressa non dedicata: verificare la scelta", "warning")
+    );
+  } else if (pressaDedicata) {
+    controlli.push(
+      aggiungiControllo("Pressa selezionata tra quelle dedicate", "ok")
+    );
+  } else {
+    controlli.push(
+      aggiungiControllo("Presse dedicate: nessuna indicata", "ok")
     );
   }
 
@@ -244,7 +304,7 @@ function eseguiVerifica(press, mold) {
   // ACQUA: genera un avviso, non un'incompatibilità.
   if (mold.acqua === true && press.dosatore !== true) {
     avvisi.push(
-      "L'articolo richiede acqua, il nastrino della pressa non dispone di dosatore automatico. Verificare la possibilità di utilizzo su pressa che ne è provvista."
+      "Lo stampo richiede acqua, ma la pressa non dispone di dosatore. Verificare la possibilità di utilizzo."
     );
 
     controlli.push(
@@ -312,14 +372,13 @@ function mostraRisultato(press, mold, result) {
     ? "STAMPO COMPATIBILE"
     : "STAMPO NON COMPATIBILE";
 
-  // PRIMA: esito generale.
   let html = `
     <div class="result-status ${statusClass}">
       ${statusText}
     </div>
   `;
 
-  // SUBITO DOPO: tutte le incompatibilità e tutti gli avvisi.
+  // Prima tutte le incompatibilità e poi tutti gli avvisi.
   if (
     result.incompatibilita.length > 0 ||
     result.avvisi.length > 0
@@ -345,7 +404,7 @@ function mostraRisultato(press, mold, result) {
     html += `</div>`;
   }
 
-  // SOTTO: controlli dettagliati.
+  // Controlli dettagliati.
   html += `
     <div class="result-block">
       <h3>Controlli di compatibilità</h3>
@@ -356,6 +415,14 @@ function mostraRisultato(press, mold, result) {
   `;
 
   // Informazioni dello stampo.
+  const presseVietate = Array.isArray(mold.presse_vietate)
+    ? mold.presse_vietate
+    : [];
+
+  const presseDedicate = Array.isArray(mold.presse_dedicate)
+    ? mold.presse_dedicate
+    : [];
+
   html += `
     <div class="result-block">
       <h3>Informazioni stampo</h3>
@@ -375,6 +442,14 @@ function mostraRisultato(press, mold, result) {
           mold.stampi_gemelli?.length
             ? mold.stampi_gemelli.join(", ")
             : "Nessuno"
+        )}
+        ${aggiungiInformazione(
+          "Presse vietate",
+          presseVietate.length ? presseVietate.join(", ") : "Nessuna"
+        )}
+        ${aggiungiInformazione(
+          "Presse dedicate",
+          presseDedicate.length ? presseDedicate.join(", ") : "Nessuna"
         )}
       </div>
     </div>
@@ -414,7 +489,6 @@ function mostraRisultato(press, mold, result) {
 form.addEventListener("submit", event => {
   event.preventDefault();
 
-  // Recupera l'unica pressa selezionata nei tre menu.
   const selectedValues = pressSelects
     .map(select => select.value)
     .filter(value => value !== "");
@@ -440,7 +514,7 @@ form.addEventListener("submit", event => {
   const press = presses[Number(selectedValues[0])];
 
   const mold = molds.find(item =>
-    String(item.numero).trim().toUpperCase() === moldNumber
+    normalizzaNumero(item.numero) === moldNumber
   );
 
   if (!mold) {

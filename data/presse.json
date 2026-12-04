@@ -10,7 +10,7 @@
     "presa_fissa": true,
     "nastrino": true,
     "cesoia": true,
-    "caratteristiche_particolari": "Nastrino senza bocca per macinino"
+    "caratteristiche_particolari": "Nessuna"
   },
   {
     "numero": "202",
@@ -22,18 +22,128 @@
     "presa_fissa": true,
     "nastrino": false,
     "cesoia": true,
-    "caratteristiche_particolari": "Possibilità di montaggio speciale"
+    "caratteristiche_particolari": "Nessuna"
   },
   {
+    "numero": "401",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": false,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nastrino senza bocca per macinino"
+  }
+  {
+    "numero": "402",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": false,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nastrino a sinistra"
+  }
+  {
     "numero": "403",
-    "robot": false,
+    "robot": true,
     "tonnellaggio": 200,
     "olio": false,
     "dosatore": true,
-    "martinetti": 1,
-    "presa_fissa": false,
+    "martinetti": 0,
+    "presa_fissa": true,
     "nastrino": true,
-    "cesoia": false,
+    "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
   }
+  {
+    "numero": "404",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": true,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+  {
+    "numero": "405",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": true,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+  {
+    "numero": "406",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": false,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+  {
+    "numero": "407",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": false,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+  {
+    "numero": "408",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": false,
+    "dosatore": false,
+    "martinetti": 0,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+  {
+    "numero": "409",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": true,
+    "dosatore": true,
+    "martinetti": 2,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+  {
+    "numero": "410",
+    "robot": true,
+    "tonnellaggio": 200,
+    "olio": true,
+    "dosatore": true,
+    "martinetti": 2,
+    "presa_fissa": true,
+    "nastrino": true,
+    "cesoia": true,
+    "caratteristiche_particolari": "Nessuna"
+  }
+
+
 ]
