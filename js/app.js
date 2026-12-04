@@ -244,7 +244,7 @@ function eseguiVerifica(press, mold) {
   // ACQUA: genera un avviso, non un'incompatibilità.
   if (mold.acqua === true && press.dosatore !== true) {
     avvisi.push(
-      "L'articolo richiede acqua,il nastrino della pressa non dispone di dosatore. Verificare la possibilità di utilizzo su pressa che ne è provvista."
+      "L'articolo richiede acqua, il nastrino della pressa non dispone di dosatore automatico. Verificare la possibilità di utilizzo su pressa che ne è provvista."
     );
 
     controlli.push(
