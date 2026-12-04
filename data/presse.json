@@ -35,7 +35,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nastrino senza bocca per macinino"
-  }
+  },
   {
     "numero": "402",
     "robot": true,
@@ -47,7 +47,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nastrino a sinistra"
-  }
+  },
   {
     "numero": "403",
     "robot": true,
@@ -59,7 +59,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "404",
     "robot": true,
@@ -71,7 +71,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "405",
     "robot": true,
@@ -83,7 +83,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "406",
     "robot": true,
@@ -95,7 +95,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "407",
     "robot": true,
@@ -107,7 +107,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "408",
     "robot": true,
@@ -119,7 +119,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "409",
     "robot": true,
@@ -131,7 +131,7 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
+  },
   {
     "numero": "410",
     "robot": true,
@@ -143,7 +143,6 @@
     "nastrino": true,
     "cesoia": true,
     "caratteristiche_particolari": "Nessuna"
-  }
-
+  },
 
 ]
